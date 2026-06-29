@@ -1,0 +1,517 @@
+{% extends 'core/base.html' %}
+{% block title %}Find Doctor{% endblock %}
+{% block content %}
+
+<style>
+.search-hero {
+    background: linear-gradient(135deg, #0a1628, #0d47a1);
+    padding: 50px 0 40px;
+    color: white;
+}
+.search-box {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.search-input {
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 1rem;
+    transition: all 0.3s;
+    width: 100%;
+}
+.search-input:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+    outline: none;
+}
+.search-btn {
+    background: linear-gradient(135deg, #1a73e8, #0d47a1);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+}
+.search-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(13,71,161,0.4);
+}
+.location-btn {
+    background: linear-gradient(135deg, #e53935, #c62828);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+    margin-top: 8px;
+}
+.location-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(198,40,40,0.4);
+}
+.location-btn.loading {
+    background: linear-gradient(135deg, #43a047, #2e7d32);
+}
+.doctor-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s;
+    background: white;
+    overflow: hidden;
+}
+.doctor-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+.doctor-card-header {
+    background: linear-gradient(135deg, #0a1628, #0d47a1);
+    padding: 25px;
+    text-align: center;
+}
+.doctor-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 2rem;
+}
+.doctor-name {
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 0;
+}
+.doctor-spec {
+    color: rgba(255,255,255,0.8);
+    font-size: 0.85rem;
+    margin: 4px 0 0;
+}
+.doctor-body { padding: 20px; }
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.9rem;
+    color: #555;
+}
+.info-row:last-child { border-bottom: none; }
+.info-row i { color: #1a73e8; width: 16px; }
+.fee-badge {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+.avail-badge {
+    background: #e3f2fd;
+    color: #1565c0;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.distance-badge {
+    background: #fce4ec;
+    color: #c62828;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.city-tag {
+    background: #f3e5f5;
+    color: #6a1b9a;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.nearest-badge {
+    background: linear-gradient(135deg, #e53935, #c62828);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-left: 8px;
+}
+.result-header {
+    background: #f8faff;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    border-left: 4px solid #1a73e8;
+}
+.quick-city {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin: 4px;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.2s;
+}
+.quick-city:hover { background: rgba(255,255,255,0.25); }
+.location-status {
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-top: 12px;
+    font-size: 0.9rem;
+    display: none;
+}
+</style>
+
+<!-- Search Hero -->
+<div class="search-hero">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold mb-2">
+                <i class="fas fa-search me-2"></i>Find the Right Doctor
+            </h2>
+            <p style="opacity:.8;">
+                Search by symptom, location, or use your live GPS location
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-9">
+                <div class="search-box">
+                    <form method="POST" id="searchForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="lat" id="userLat">
+                        <input type="hidden" name="lng" id="userLng">
+
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="fw-semibold mb-2" style="color:#333;">
+                                    <i class="fas fa-notes-medical me-2 text-primary"></i>
+                                    Symptom
+                                </label>
+                                <input type="text"
+                                    name="symptom"
+                                    class="search-input"
+                                    placeholder="e.g. Fever, Chest Pain..."
+                                    value="{{ query }}">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold mb-2" style="color:#333;">
+                                    <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                                    City / Location
+                                </label>
+                                <input type="text"
+                                    name="location"
+                                    id="locationInput"
+                                    class="search-input"
+                                    placeholder="e.g. Mysuru..."
+                                    value="{{ location }}"
+                                    list="city-list">
+                                <datalist id="city-list">
+                                    {% for city in cities %}
+                                    <option value="{{ city }}">
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button type="submit" class="search-btn">
+                                    <i class="fas fa-search me-2"></i>Search
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Location Button -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button type="button"
+                                    class="location-btn"
+                                    onclick="useMyLocation()">
+                                    <i class="fas fa-crosshairs me-2"></i>
+                                    Use Location — Find Nearest Doctors
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Location status -->
+                        <div class="location-status" id="locationStatus">
+                            <i class="fas fa-spinner fa-spin me-2"></i>
+                            <span id="locationText">Getting your location...</span>
+                        </div>
+
+                    </form>
+                </div>
+
+                <!-- Quick city buttons -->
+                {% if cities %}
+                <div class="text-center mt-3">
+                    <span style="color:rgba(255,255,255,0.7);font-size:.85rem;">
+                        Quick select city:
+                    </span>
+                    {% for city in cities %}
+                    <span class="quick-city"
+                        onclick="document.getElementById('locationInput').value='{{ city }}'">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ city }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+
+    <!-- Live location results with distance -->
+    {% if doctors_with_distance %}
+        <div class="result-header">
+            <h5 class="fw-bold mb-1">
+                <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                Doctors Near Your Location
+                <span class="nearest-badge">
+                    <i class="fas fa-location-arrow me-1"></i>Nearest First
+                </span>
+            </h5>
+            <p class="text-muted mb-0" style="font-size:.9rem;">
+                Sorted by distance from your current location
+                {% if query %} for "<strong>{{ query }}</strong>"{% endif %}
+            </p>
+        </div>
+
+        <div class="row g-4">
+            {% for item in doctors_with_distance %}
+            <div class="col-md-4">
+                <div class="doctor-card h-100">
+                    <div class="doctor-card-header">
+                        {% if forloop.first %}
+                        <div style="background:#e53935;color:white;border-radius:20px;padding:4px 14px;font-size:.8rem;font-weight:700;display:inline-block;margin-bottom:10px;">
+                            <i class="fas fa-map-marker-alt me-1"></i>Nearest
+                        </div>
+                        {% endif %}
+                        <div class="doctor-avatar">
+                            <i class="fas fa-user-md text-white"></i>
+                        </div>
+                        <p class="doctor-name">{{ item.doctor }}</p>
+                        <p class="doctor-spec">
+                            <i class="fas fa-stethoscope me-1"></i>
+                            {{ item.doctor.specialization }}
+                        </p>
+                    </div>
+                    <div class="doctor-body">
+                        <div class="info-row">
+                            <i class="fas fa-hospital"></i>
+                            <span>{{ item.doctor.hospital }}</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>{{ item.doctor.hospital.city }}</span>
+                            {% if item.distance %}
+                            <span class="distance-badge ms-auto">
+                                <i class="fas fa-route me-1"></i>
+                                {{ item.distance }} km away
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-clock"></i>
+                            <span>{{ item.doctor.experience }} yrs experience</span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-rupee-sign"></i>
+                            <span>Fee</span>
+                            <span class="fee-badge ms-auto">
+                                ₹{{ item.doctor.fee }}
+                            </span>
+                        </div>
+                        <div class="mt-3">
+                            <a href="/book/{{ item.doctor.id }}/"
+                                class="btn btn-primary w-100">
+                                <i class="fas fa-calendar-plus me-2"></i>
+                                Book Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    <!-- Normal search results -->
+    {% elif doctors is not None %}
+        {% if doctors %}
+            <div class="result-header">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            <i class="fas fa-user-md text-primary me-2"></i>
+                            {{ doctors.count }} Doctor{{ doctors.count|pluralize }} Found
+                        </h5>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">
+                            {% if query %}
+                                Results for <strong>"{{ query }}"</strong>
+                            {% endif %}
+                            {% if location %}
+                                in <strong>{{ location }}</strong>
+                                <span class="city-tag ms-2">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ location }}
+                                </span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <a href="/search/" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-times me-1"></i>Clear
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for doctor in doctors %}
+                <div class="col-md-4">
+                    <div class="doctor-card h-100">
+                        <div class="doctor-card-header">
+                            <div class="doctor-avatar">
+                                <i class="fas fa-user-md text-white"></i>
+                            </div>
+                            <p class="doctor-name">{{ doctor }}</p>
+                            <p class="doctor-spec">
+                                <i class="fas fa-stethoscope me-1"></i>
+                                {{ doctor.specialization }}
+                            </p>
+                        </div>
+                        <div class="doctor-body">
+                            <div class="info-row">
+                                <i class="fas fa-hospital"></i>
+                                <span>{{ doctor.hospital }}</span>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ doctor.hospital.city }}</span>
+                                <span class="city-tag ms-auto">
+                                    {{ doctor.hospital.city }}
+                                </span>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ doctor.experience }} yrs experience</span>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-rupee-sign"></i>
+                                <span>Fee</span>
+                                <span class="fee-badge ms-auto">
+                                    ₹{{ doctor.fee }}
+                                </span>
+                            </div>
+                            <div class="info-row">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Status</span>
+                                <span class="avail-badge ms-auto">Available</span>
+                            </div>
+                            <div class="mt-3">
+                                <a href="/book/{{ doctor.id }}/"
+                                    class="btn btn-primary w-100">
+                                    <i class="fas fa-calendar-plus me-2"></i>
+                                    Book Appointment
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                <h4 class="text-muted">No doctors found</h4>
+                <p class="text-muted mb-4">
+                    {% if query and location %}
+                        No doctors for "{{ query }}" in "{{ location }}"
+                    {% elif query %}
+                        No doctors found for "{{ query }}"
+                    {% elif location %}
+                        No doctors found in "{{ location }}"
+                    {% endif %}
+                </p>
+                <a href="/search/" class="btn btn-primary mt-2">
+                    <i class="fas fa-redo me-2"></i>Search Again
+                </a>
+            </div>
+        {% endif %}
+
+    {% else %}
+        <!-- Initial state -->
+        <div class="text-center py-4">
+            <h5 class="fw-bold mb-4 text-muted">Popular Symptoms</h5>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                {% for symptom in popular_symptoms %}
+                <form method="POST" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="symptom" value="{{ symptom.name }}">
+                    <button type="submit"
+                        class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                        <i class="fas fa-search me-1"></i>{{ symptom.name }}
+                    </button>
+                </form>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function useMyLocation() {
+    const btn = document.querySelector('.location-btn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Detecting your city...';
+    
+    // Use IP based detection
+    fetch('http://ip-api.com/json/')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const city = data.city;
+                document.getElementById('locationInput').value = city;
+                btn.innerHTML = '<i class="fas fa-check-circle me-2"></i>City detected: ' + city + ' — Searching...';
+                setTimeout(function() {
+                    document.getElementById('searchForm').submit();
+                }, 800);
+            } else {
+                btn.innerHTML = '<i class="fas fa-crosshairs me-2"></i>Detect My City Automatically';
+                alert('Could not detect city. Please type manually!');
+            }
+        })
+        .catch(function() {
+            btn.innerHTML = '<i class="fas fa-crosshairs me-2"></i>Detect My City Automatically';
+            alert('Could not detect city. Please type manually!');
+        });
+}
+</script>
+{% endblock %}

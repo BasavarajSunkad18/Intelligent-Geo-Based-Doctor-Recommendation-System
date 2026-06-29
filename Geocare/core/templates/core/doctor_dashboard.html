@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard</title>
+</head>
+<body>
+    {% extends 'core/base.html' %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block content %}
+
+<style>
+.dash-header{
+    background:linear-gradient(135deg,#0a1628,#0d47a1);
+    color:white;
+    padding:30px 0;
+}
+.stat-box{
+    border-radius:16px;
+    padding:24px;
+    text-align:center;
+    color:white;
+    margin-bottom:20px;
+}
+.stat-num{font-size:2.8rem;font-weight:800;line-height:1;}
+.stat-lbl{font-size:0.9rem;opacity:.85;margin-top:6px;}
+.patient-card{
+    border:none;
+    border-radius:14px;
+    box-shadow:0 3px 15px rgba(0,0,0,0.08);
+    margin-bottom:14px;
+    transition:all 0.3s;
+    background:white;
+}
+.patient-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 30px rgba(0,0,0,0.12);
+}
+.token-num{
+    background:#e8f0fe;
+    color:#0d47a1;
+    font-weight:800;
+    font-size:1.2rem;
+    padding:10px 18px;
+    border-radius:10px;
+    display:inline-block;
+    letter-spacing:1px;
+}
+.badge-confirmed{background:#e3f2fd;color:#1565c0;padding:6px 14px;border-radius:20px;font-size:0.82rem;font-weight:600;}
+.badge-ongoing{background:#e8f5e9;color:#2e7d32;padding:6px 14px;border-radius:20px;font-size:0.82rem;font-weight:600;}
+.badge-completed{background:#f3e5f5;color:#6a1b9a;padding:6px 14px;border-radius:20px;font-size:0.82rem;font-weight:600;}
+.badge-pending{background:#fff8e1;color:#f57f17;padding:6px 14px;border-radius:20px;font-size:0.82rem;font-weight:600;}
+.badge-cancelled{background:#ffebee;color:#c62828;padding:6px 14px;border-radius:20px;font-size:0.82rem;font-weight:600;}
+.next-patient{
+    background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+    border:2px solid #43a047;
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:20px;
+}
+</style>
+
+<!-- Header -->
+<div class="dash-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-1">
+                    <i class="fas fa-user-md me-2"></i>{{ doctor }}
+                </h2>
+                <p class="mb-0" style="opacity:.8;">
+                    <i class="fas fa-hospital me-2"></i>{{ doctor.hospital }}
+                    <span class="ms-3">
+                        <i class="fas fa-stethoscope me-2"></i>{{ doctor.specialization }}
+                    </span>
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                <p class="mb-0" style="opacity:.7;font-size:.9rem;">Today</p>
+                <h4 class="fw-bold mb-0">{{ today }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-box" style="background:linear-gradient(135deg,#1565c0,#1a73e8);">
+                <div class="stat-num">{{ confirmed_count }}</div>
+                <div class="stat-lbl"><i class="fas fa-clock me-1"></i>Waiting</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-box" style="background:linear-gradient(135deg,#2e7d32,#43a047);">
+                <div class="stat-num">{{ ongoing_count }}</div>
+                <div class="stat-lbl"><i class="fas fa-stethoscope me-1"></i>Ongoing</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-box" style="background:linear-gradient(135deg,#6a1b9a,#8e24aa);">
+                <div class="stat-num">{{ completed_count }}</div>
+                <div class="stat-lbl"><i class="fas fa-check-circle me-1"></i>Completed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-box" style="background:linear-gradient(135deg,#f57f17,#ffb300);">
+                <div class="stat-num">{{ pending_count }}</div>
+                <div class="stat-lbl"><i class="fas fa-hourglass me-1"></i>Pending</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Next Patient Highlight -->
+    {% for apt in todays_appointments %}
+        {% if apt.status == 'confirmed' %}
+        <div class="next-patient">
+            <h5 class="fw-bold text-success mb-3">
+                <i class="fas fa-arrow-right me-2"></i>Next Patient
+            </h5>
+            <div class="row align-items-center">
+                <div class="col-md-2">
+                    <div class="token-num">{{ apt.token }}</div>
+                </div>
+                <div class="col-md-5 mt-2 mt-md-0">
+                    <h6 class="fw-bold mb-1">{{ apt.patient }}</h6>
+                    <p class="mb-1 text-muted" style="font-size:.85rem;">
+                        <i class="fas fa-clock me-1"></i>{{ apt.time_slot }}
+                    </p>
+                    <p class="mb-0 text-muted" style="font-size:.85rem;">
+                        <i class="fas fa-notes-medical me-1"></i>{{ apt.symptoms }}
+                    </p>
+                </div>
+                <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="appointment_id" value="{{ apt.id }}">
+                        <button type="submit" name="new_status" value="ongoing"
+                            class="btn btn-success btn-lg">
+                            <i class="fas fa-play me-2"></i>Start Consultation
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if apt.status == 'ongoing' %}
+        <div class="next-patient" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-color:#1a73e8;">
+            <h5 class="fw-bold mb-3" style="color:#1565c0;">
+                <i class="fas fa-stethoscope me-2"></i>Currently Consulting
+            </h5>
+            <div class="row align-items-center">
+                <div class="col-md-2">
+                    <div class="token-num">{{ apt.token }}</div>
+                </div>
+                <div class="col-md-5 mt-2 mt-md-0">
+                    <h6 class="fw-bold mb-1">{{ apt.patient }}</h6>
+                    <p class="mb-1 text-muted" style="font-size:.85rem;">
+                        <i class="fas fa-clock me-1"></i>{{ apt.time_slot }}
+                    </p>
+                    <p class="mb-0 text-muted" style="font-size:.85rem;">
+                        <i class="fas fa-notes-medical me-1"></i>{{ apt.symptoms }}
+                    </p>
+                </div>
+                <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="appointment_id" value="{{ apt.id }}">
+                        <button type="submit" name="new_status" value="completed"
+                            class="btn btn-lg"
+                            style="background:#6a1b9a;color:white;border:none;border-radius:25px;padding:10px 28px;">
+                            <i class="fas fa-check me-2"></i>Mark Complete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+
+    <!-- All Today's Patients -->
+    <h5 class="fw-bold mb-3 mt-2">
+        <i class="fas fa-list text-primary me-2"></i>
+        Today's Complete Queue
+    </h5>
+
+    {% if todays_appointments %}
+        {% for apt in todays_appointments %}
+        <div class="card patient-card">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+
+                    <!-- Token -->
+                    <div class="col-md-2 text-center mb-3 mb-md-0">
+                        <div class="token-num">{{ apt.token }}</div>
+                    </div>
+
+                    <!-- Patient Info -->
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <h6 class="fw-bold mb-1">
+                            <i class="fas fa-user text-primary me-2"></i>
+                            {{ apt.patient }}
+                        </h6>
+                        <p class="mb-1 text-muted" style="font-size:.85rem;">
+                            <i class="fas fa-clock me-1"></i>{{ apt.time_slot }}
+                        </p>
+                        <p class="mb-0 text-muted" style="font-size:.85rem;">
+                            <i class="fas fa-notes-medical me-1"></i>
+                            {{ apt.symptoms }}
+                        </p>
+                    </div>
+
+                    <!-- Status Badge -->
+                    <div class="col-md-2 text-center mb-3 mb-md-0">
+                        {% if apt.status == 'confirmed' %}
+                            <span class="badge-confirmed">
+                                <i class="fas fa-clock me-1"></i>Waiting
+                            </span>
+                        {% elif apt.status == 'ongoing' %}
+                            <span class="badge-ongoing">
+                                <i class="fas fa-stethoscope me-1"></i>Ongoing
+                            </span>
+                        {% elif apt.status == 'completed' %}
+                            <span class="badge-completed">
+                                <i class="fas fa-check-circle me-1"></i>Completed
+                            </span>
+                        {% elif apt.status == 'pending' %}
+                            <span class="badge-pending">
+                                <i class="fas fa-hourglass me-1"></i>Pending
+                            </span>
+                        {% elif apt.status == 'cancelled' %}
+                            <span class="badge-cancelled">
+                                <i class="fas fa-times me-1"></i>Cancelled
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="col-md-4 text-md-end">
+                        {% if apt.status == 'completed' or apt.status == 'cancelled' %}
+                            <span class="text-muted" style="font-size:.85rem;">
+                                <i class="fas fa-check-circle text-success me-1"></i>
+                                Done
+                            </span>
+                        {% else %}
+                        <form method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="appointment_id" value="{{ apt.id }}">
+
+                            {% if apt.status == 'confirmed' or apt.status == 'pending' %}
+                            <button type="submit" name="new_status" value="ongoing"
+                                class="btn btn-success btn-sm me-1">
+                                <i class="fas fa-play me-1"></i>Start
+                            </button>
+                            {% endif %}
+
+                            {% if apt.status == 'ongoing' %}
+                            <button type="submit" name="new_status" value="completed"
+                                class="btn btn-sm me-1"
+                                style="background:#6a1b9a;color:white;border:none;border-radius:20px;">
+                                <i class="fas fa-check me-1"></i>Complete
+                            </button>
+                            {% endif %}
+
+                            <button type="submit" name="new_status" value="cancelled"
+                                class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted">No patients today</h4>
+            <p class="text-muted">
+                Today's appointments will appear here automatically
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto refresh every 30 seconds
+    setTimeout(function(){
+        location.reload();
+    }, 30000);
+</script>
+{% endblock %}
+</body>
+</html>

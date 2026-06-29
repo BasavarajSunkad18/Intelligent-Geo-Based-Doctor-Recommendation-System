@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends 'core/base.html' %}
+{% block title %}Appointment - {{ appointment.token }}{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="text-center mb-4">
+                <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                <h2 class="fw-bold text-success">Appointment Confirmed!</h2>
+            </div>
+
+            <div class="card shadow-lg border-0 rounded-4 mb-4">
+                <div class="card-body p-5">
+
+                    <div class="text-center mb-4">
+                        <p class="text-muted mb-1">Your Token Number</p>
+                        <h1 class="display-4 fw-bold text-primary">{{ appointment.token }}</h1>
+                        <span class="badge bg-success fs-6">Confirmed</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Patient</p>
+                            <p class="fw-bold">{{ appointment.patient }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Doctor</p>
+                            <p class="fw-bold">{{ appointment.doctor }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Hospital</p>
+                            <p class="fw-bold">{{ appointment.doctor.hospital }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Specialization</p>
+                            <p class="fw-bold">{{ appointment.doctor.specialization }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Date</p>
+                            <p class="fw-bold">{{ appointment.date }}</p>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Time Slot</p>
+                            <p class="fw-bold">{{ appointment.time_slot }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="alert alert-warning text-center">
+                        <i class="fas fa-users me-2"></i>
+                        <strong>{{ queue_ahead }}</strong> patients ahead of you
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="/appointment/{{ appointment.token }}/pdf/" 
+                           class="btn btn-danger btn-lg">
+                            <i class="fas fa-file-pdf me-2"></i>Download PDF Receipt
+                        </a>
+                        <a href="/my-appointments/" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-list me-2"></i>My Appointments
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+</body>
+</html>
